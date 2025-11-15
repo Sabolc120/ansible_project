@@ -1,0 +1,55 @@
+# roles/basic/tasks/main.yml Task: Optimize and prepare a fresh Ubuntu install ( 22.04 LTS )
+---
+- name: 00 - Ensure APT locks are removed
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /var/lib/dpkg/lock-frontend
+    - /var/lib/dpkg/lock
+    - /var/cache/apt/archives/lock
+  become: true 
+  ignore_errors: true 
+
+- name: 01 - Stop unattended-upgrades service
+  ansible.builtin.service:
+    name: unattended-upgrades
+    state: stopped
+
+# ---- System Update ---- #
+
+- name: 02 - Update APT Cache
+  ansible.builtin.apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: 03 - Perform system upgrade and autoremove
+  ansible.builtin.apt:
+    upgrade: dist
+    autoremove: yes
+
+- name: 04 - Install essential tools
+  ansible.builtin.apt:
+    name:
+      - curl
+      - wget
+      - git
+      - vim
+      - unzip
+    state: latest
+
+- name: 05 - Configure UFW to allow SSH on port 22
+  community.general.ufw:
+    rule: allow
+    port: '22'
+    proto: tcp
+
+- name: 06 - Enable UFW Firewall
+  community.general.ufw:
+    state: enabled
+    policy: allow
+
+- name: 99 - Restart unattanded-upgrades service
+  ansible.builtin.service:
+    name: unattended-upgrades
+    state: started

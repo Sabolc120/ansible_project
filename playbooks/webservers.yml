@@ -1,0 +1,8 @@
+# Root Webservers - Caller
+
+---
+- name: 02 - A webserver role futtatasa a webservers hosztcsoporton
+  hosts: webservers
+  become: true 
+  roles:
+    - webserver

@@ -1,0 +1,66 @@
+# roles/webserver/tasks/main.yml
+---
+- name: 01 - Install Apache2 and PHP packages AND ensure service is running
+  ansible.builtin.apt:
+    name:
+      - apache2
+      - php
+      - libapache2-mod-php
+    state: latest
+    update_cache: yes
+  notify: Start Apache Service 
+
+- name: 02 - Set correct ownership for web root directory
+  ansible.builtin.file:
+    path: /var/www/html
+    owner: www-data
+    group: www-data
+    recurse: true 
+    state: directory
+
+- name: 03 - Copy ServerName and Listen 80 configuration (HIÁNYZÓ TASK)
+  ansible.builtin.template:
+    src: servername.conf.j2
+    dest: /etc/apache2/conf-available/servername.conf
+  notify:
+    - Restart Apache Service
+
+- name: 04 - Enable servername configuration snippet (HIÁNYZÓ TASK)
+  ansible.builtin.shell: /usr/sbin/a2enconf servername
+  args:
+    creates: /etc/apache2/conf-enabled/servername.conf
+  notify:
+    - Restart Apache Service
+
+- name: 05 - Copy custom KeepAlive configuration snippet
+  ansible.builtin.template:
+    src: keepalive.conf.j2
+    dest: /etc/apache2/conf-available/keepalive.conf
+  notify:
+    - Restart Apache Service
+
+- name: 06 - Enable keepalive configuration snippet using a2enconf
+  ansible.builtin.shell: /usr/sbin/a2enconf keepalive
+  args:
+    creates: /etc/apache2/conf-enabled/keepalive.conf
+  notify:
+    - Restart Apache Service
+
+    
+- name: 07 - Deploy custom index.html page
+  ansible.builtin.copy:
+    src: index.html 
+    dest: /var/www/html/index.html
+    owner: www-data
+    group: www-data
+    mode: '0644'
+  notify:
+    - Restart Apache Service
+
+- name: 08 - Deploy PHP info file for testing
+  ansible.builtin.copy:
+    content: "<?php phpinfo(); ?>"
+    dest: /var/www/html/info.php
+    owner: www-data
+    group: www-data
+    mode: '0644'

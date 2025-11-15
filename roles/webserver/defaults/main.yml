@@ -1,0 +1,3 @@
+# roles/webserver/defaults/main.yml
+---
+apache_keepalive_status: "On"

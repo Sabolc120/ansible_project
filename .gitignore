@@ -1,0 +1,13 @@
+
+*.retry
+*.log
+.DS_Store
+__pycache__/
+
+*vault*
+
+inventory/staging 
+inventory/production
+
+.venv/
+venv/

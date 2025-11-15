@@ -1,0 +1,4 @@
+# roles/webserver/templates/keepalive.conf.j2
+KeepAlive {{ apache_keepalive_status }}
+MaxKeepAliveRequests 100
+KeepAliveTimeout 5

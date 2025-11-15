@@ -1,0 +1,8 @@
+# Root Basic - Caller.
+
+---
+- name: 01 - A basic role futtatasa a basics hosztcsoporton
+  hosts: basics
+  become: true 
+  roles:
+    - basic
